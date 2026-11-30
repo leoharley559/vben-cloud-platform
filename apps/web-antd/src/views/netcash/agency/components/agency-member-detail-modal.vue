@@ -167,7 +167,7 @@ watch(
       :scroll="{ x: 1500, y: 480 }"
       size="small"
     >
-      <template #bodyCell="{ column, record, text }">
+      <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'LoginAccount'">
           <PlayerAccountLink
             :login-account="String(record.LoginAccount || '')"
@@ -178,10 +178,13 @@ watch(
           <Tag>{{ statusMap[Number(record.Status)] || record.Status }}</Tag>
         </template>
         <template v-else>
-{{
-          text ?? display(String(column.key), column.key ? record[column.key] : undefined)
-        }}
-</template>
+          {{
+            display(
+              String(column.key),
+              column.key ? record[column.key] : undefined,
+            )
+          }}
+        </template>
       </template>
     </Table>
   </Modal>

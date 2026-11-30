@@ -343,6 +343,7 @@ function buildDynamicColumns(): VxeTableGridOptions<PlayerListItem>['columns'] {
       row: PlayerListItem;
     }) => string;
     minWidth?: number;
+    showOverflow?: boolean | 'tooltip';
     slots?: Record<string, string>;
     sortable?: boolean;
     title: string;
@@ -401,9 +402,9 @@ function buildDynamicColumns(): VxeTableGridOptions<PlayerListItem>['columns'] {
     { field: 'Email', minWidth: 140, title: '邮箱' },
     {
       field: 'WalletBalance',
-      formatter: ({ cellValue }) =>
-        formatAmountFromCent(cellValue as number | string | undefined),
-      minWidth: 120,
+      minWidth: 180,
+      showOverflow: false,
+      slots: { default: 'walletBalance' },
       title: '钱包余额',
     },
     {
@@ -487,7 +488,7 @@ function buildDynamicColumns(): VxeTableGridOptions<PlayerListItem>['columns'] {
       field: def.field,
       formatter: def.formatter as never,
       minWidth: def.minWidth,
-      showOverflow: 'tooltip',
+      showOverflow: def.showOverflow ?? 'tooltip',
       slots: def.slots,
       sortable: def.sortable,
       title: def.title,
@@ -753,8 +754,11 @@ async function handleCopy() {
               (row.LastTime as string) || (row.LastLoginTime as string),
             );
           }
-          if (field === 'WalletBalance' || field === 'Gold') {
-            return formatAmountFromCent(row[field]);
+          if (field === 'WalletBalance') {
+            return `中心钱包:${formatAmountFromCent(row.Gold)},场馆钱包:${formatAmountFromCent(row.WalletBalance)}`;
+          }
+          if (field === 'Gold') {
+            return formatAmountFromCent(row.Gold);
           }
           if (
             field === 'Recharged' ||
@@ -986,10 +990,7 @@ onMounted(async () => {
               <template #addonBefore>注册IP</template>
             </Input>
           </div>
-          <div
-            v-if="SHOW_EXTRA_QUERY_FILTERS && canFilterLastIp"
-            class="flex flex-col gap-1"
-          >
+          <div v-if="canFilterLastIp" class="flex flex-col gap-1">
             <Input
               v-model:value="filterLastIp"
               allow-clear
@@ -998,16 +999,13 @@ onMounted(async () => {
               <template #addonBefore>最后登录IP</template>
             </Input>
           </div>
-          <div
-            v-if="SHOW_EXTRA_QUERY_FILTERS && canFilterDeviceId"
-            class="flex flex-col gap-1"
-          >
+          <div v-if="canFilterDeviceId" class="flex flex-col gap-1">
             <Input
               v-model:value="filterDeviceId"
               allow-clear
-              placeholder="请输入设备号"
+              placeholder="请输入注册设备"
             >
-              <template #addonBefore>设备号</template>
+              <template #addonBefore>注册设备</template>
             </Input>
           </div>
           <div
@@ -1170,6 +1168,10 @@ onMounted(async () => {
           <template #status="{ row }">
             <PlayerStatusTag :status="row.Status" />
           </template>
+          <template #walletBalance="{ row }">
+            <div>中心钱包:{{ formatAmountFromCent(row.Gold) }}</div>
+            <div>场馆钱包:{{ formatAmountFromCent(row.WalletBalance) }}</div>
+          </template>
           <template #actions="{ row }">
             <Dropdown>
               <Button size="small" type="link">操作</Button>
@@ -1285,3 +1287,20 @@ onMounted(async () => {
     <Result status="403" sub-title="需要权限 10012" title="无权限" />
   </Page>
 </template>
+
+<style scoped>
+:deep(.col--WalletBalance .vxe-cell) {
+  height: auto !important;
+  line-height: 1.4;
+  max-height: none !important;
+  overflow: visible !important;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  white-space: normal !important;
+}
+
+:deep(.vxe-body--column.col--WalletBalance) {
+  height: auto !important;
+  max-height: none !important;
+}
+</style>
