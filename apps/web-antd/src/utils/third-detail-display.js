@@ -494,6 +494,25 @@ function buildAmountContext(normalized, rowData = {}) {
   };
 }
 
+function formatMatchStartTime(value) {
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+
+  const text = String(value).trim();
+  const numeric = Number(text);
+  if (!Number.isNaN(numeric) && /^\d+$/.test(text) && text.length >= 10) {
+    const ms = text.length > 10 ? numeric : numeric * 1000;
+    const date = new Date(ms);
+    if (!Number.isNaN(date.getTime())) {
+      const pad = (part) => String(part).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    }
+  }
+
+  return text;
+}
+
 function buildCustomField(key, label, value, context) {
   if (value === null || value === undefined || value === '') {
     return null;
@@ -573,6 +592,11 @@ function buildSportMatchFields(
     buildCustomField('gameTypeName', '游戏类型', normalized.gameTypeName),
     buildCustomField('leagueName', '联赛名称', item.leagueName),
     buildCustomField('matchName', '比赛队伍', item.matchName),
+    buildCustomField(
+      'matchStartTime',
+      '开赛时间',
+      formatMatchStartTime(item.matchStartTime ?? normalized.matchStartTime),
+    ),
     buildCustomField('playName', '玩法', item.playName),
     buildCustomField('playOptionName', '投注项', item.playOptionName),
     buildCustomField('marketType', '盘口类型', item.marketType),
